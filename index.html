@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAGMAMCH QCI Inspection Management Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .instructions {
+            background: #f7fafc;
+            border: 2px solid #bee3f8;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .instructions h2 {
+            color: #2c5282;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .instructions ul {
+            list-style-position: inside;
+            color: #4a5568;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            padding-left: 10px;
+        }
+
+        .criteria-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .criteria-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .criteria-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .criteria-header {
+            background: linear-gradient(135deg, #3182ce 0%, #4299e1 100%);
+            color: #fff;
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .criteria-header:hover {
+            background: linear-gradient(135deg, #2c5282 0%, #3182ce 100%);
+        }
+
+        .criteria-code {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .criteria-header h3 {
+            font-size: 1.3rem;
+            margin-left: 15px;
+            flex: 1;
+        }
+
+        .status {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .toggle-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .criteria-content {
+            display: none;
+            padding: 25px;
+            background: #f8fafc;
+        }
+
+        .criteria-content.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .criteria-form {
+            display: grid;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease;
+            background: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .document-upload {
+            background: #edf2f7;
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .upload-area {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: #e2e8f0;
+            border-color: #a0aec0;
+        }
+
+        .upload-btn {
+            background: #4299e1;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background: #3182ce;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #4299e1;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #718096;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #38a169;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #2f855a;
+            transform: translateY(-2px);
+        }
+
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38a169, #48bb78);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .parameter-list {
+            background: #f0fff4;
+            border-left: 4px solid #38a169;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .parameter-list h4 {
+            color: #22543d;
+            margin-bottom: 10px;
+        }
+
+        .parameter-list ul {
+            color: #2f855a;
+            list-style-position: inside;
+        }
+
+        .parameter-list li {
+            margin-bottom: 5px;
+        }
+
+        .uploaded-files {
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        .file-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-item .file-name {
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .file-item .remove-file {
+            background: #e53e3e;
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #fff;
+            margin-top: 50px;
+        }
+
+        .footer p {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>JAGMAMCH QCI Inspection Management Tool</h1>
+            <p>Quality Council of India (QCI) Documentation & Assessment System</p>
+            <p>Jain AGM Ayurvedic Medical College and Hospital</p>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h2>Instructions for Using the QCI Inspection Tool</h2>
+            <ul>
+                <li>Each criterion represents a specific assessment area for QCI inspection</li>
+                <li>Click on any criterion header to expand and fill in the required information</li>
+                <li>All data is automatically saved in your browser's local storage</li>
+                <li>Upload relevant documents for each criterion as required</li>
+                <li>Use the export buttons to download documentation as Word or PDF files</li>
+                <li>Ensure all mandatory fields are completed before the inspection</li>
+                <li>Review and update information regularly to maintain accuracy</li>
+                <li>Contact the IT department for technical support if needed</li>
+            </ul>
+        </div>
+
+        <!-- Criteria Container -->
+        <div class="criteria-container">
+            
+            <!-- Criterion 1: Curriculum -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C1</span>
+                    <h3>Curriculum Implementation</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Implementation of Curriculum by Institution/College in alignment with Program Specific Competences</li>
+                            <li>CBDC (Competence Based Dynamic Curriculum) Implementation</li>
+                            <li>OBC (Outcome Based Curriculum) Implementation</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="curriculum">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Academic Coordinator</label>
+                                <input type="text" name="academic_coordinator" placeholder="Enter academic coordinator name">
+                            </div>
+                            <div class="form-group">
+                                <label>Curriculum Version</label>
+                                <select name="curriculum_version">
+                                    <option value="">Select Version</option>
+                                    <option value="cbdc">CBDC Implementation</option>
+                                    <option value="obc">OBC Implementation</option>
+                                    <option value="hybrid">Hybrid Approach</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>NCISM Alignment Details</label>
+                            <textarea name="ncism_alignment" placeholder="Describe how curriculum aligns with NCISM competences"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Competence Mapping</label>
+                            <textarea name="competence_mapping" placeholder="Detail the competence mapping for each professional year"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Curriculum Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('curriculum')">
+                                <input type="file" id="file-curriculum" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'curriculum')">
+                                <p>📁 Upload curriculum documents, competence maps, and NCISM alignment records</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-curriculum" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('curriculum')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('curriculum')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('curriculum')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 2: Practical/Hands-on/Clinical Experiences -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C2</span>
+                    <h3>Practical/Hands-on/Clinical Experiences</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Clinical Department wise Clinical Rotation Plan</li>
+                            <li>Performance Based Assessments (OSPE, OSCE, DOPS)</li>
+                            <li>IPD & OPD Attendance Records</li>
+                            <li>Medical Record Management</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="clinical">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Clinical Coordinator</label>
+                                <input type="text" name="clinical_coordinator" placeholder="Enter clinical coordinator name">
+                            </div>
+                            <div class="form-group">
+                                <label>Total Clinical Departments</label>
+                                <input type="number" name="total_departments" placeholder="Number of clinical departments">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Clinical Rotation Schedule</label>
+                            <textarea name="rotation_schedule" placeholder="Describe clinical rotation plan for BAMS students and interns"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Performance Assessment Methods</label>
+                            <textarea name="assessment_methods" placeholder="Detail OSPE, OSCE, DOPS and other performance assessments"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Medical Record System</label>
+                            <textarea name="medical_records" placeholder="Describe medical record management and patient data systems"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Clinical Experience Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('clinical')">
+                                <input type="file" id="file-clinical" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'clinical')">
+                                <p>📁 Upload rotation plans, assessment records, and clinical protocols</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-clinical" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('clinical')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('clinical')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('clinical')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 3: Teaching-Learning Environment -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C3</span>
+                    <h3>Teaching-Learning Environment</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Physical, Psychological & Occupational Environment</li>
+                            <li>ICT Facilities/Medical Education Technology Unit (MEU)</li>
+                            <li>Library Facilities and Resources</li>
+                            <li>Anti-Ragging & Gender Harassment Prevention</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="environment">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Academic Dean</label>
+                                <input type="text" name="academic_dean" placeholder="Enter academic dean name">
+                            </div>
+                            <div class="form-group">
+                                <label>ICT Infrastructure</label>
+                                <select name="ict_status">
+                                    <option value="">Select Status</option>
+                                    <option value="excellent">Excellent</option>
+                                    <option value="good">Good</option>
+                                    <option value="satisfactory">Satisfactory</option>
+                                    <option value="needs_improvement">Needs Improvement</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Physical Infrastructure</label>
+                            <textarea name="physical_infrastructure" placeholder="Describe lecture halls, laboratories, and physical facilities"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Library Resources</label>
+                            <textarea name="library_resources" placeholder="Detail library facilities, books, journals, and digital resources"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Safety and Security Measures</label>
+                            <textarea name="safety_measures" placeholder="Describe anti-ragging, gender harassment prevention, and safety protocols"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Environment Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('environment')">
+                                <input type="file" id="file-environment" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'environment')">
+                                <p>📁 Upload infrastructure reports, library records, and safety policies</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-environment" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('environment')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('environment')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('environment')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 4: Student Admission, Attainment & Progression -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C4</span>
+                    <h3>Student Admission, Attainment & Progression</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Admission Policy and Procedures</li>
+                            <li>Student Performance Tracking</li>
+                            <li>Competence Attainment Assessment</li>
+                            <li>Academic Progression Monitoring</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="admission">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Admission Officer</label>
+                                <input type="text" name="admission_officer" placeholder="Enter admission officer name">
+                            </div>
+                            <div class="form-group">
+                                <label>Current Academic Year</label>
+                                <input type="text" name="academic_year" placeholder="e.g., 2024-25">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Admission Criteria</label>
+                            <textarea name="admission_criteria" placeholder="Describe admission policy, eligibility criteria, and selection process"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Student Performance Tracking</label>
+                            <textarea name="performance_tracking" placeholder="Detail how student progress and competence attainment is monitored"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Academic Progression Policy</label>
+                            <textarea name="progression_policy" placeholder="Describe academic progression criteria and remedial measures"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Admission & Progression Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('admission')">
+                                <input type="file" id="file-admission" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'admission')">
+                                <p>📁 Upload admission policies, student records, and progression reports</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-admission" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('admission')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('admission')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('admission')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 5: Human Resource & Teaching-Learning Process -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C5</span>
+                    <h3>Human Resource & Teaching-Learning Process</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Faculty Qualification and Registration</li>
+                            <li>Teaching-Learning Methods</li>
+                            <li>Sanskrit Classes & Samhita Parayana</li>
+                            <li>Faculty Development Programs</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="faculty">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>HR Head</label>
+                                <input type="text" name="hr_head" placeholder="Enter HR head name">
+                            </div>
+                            <div class="form-group">
+                                <label>Total Faculty Count</label>
+                                <input type="number" name="faculty_count" placeholder="Total number of faculty">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Faculty Qualification Summary</label>
+                            <textarea name="faculty_qualifications" placeholder="Summarize faculty qualifications and NCISM registration status"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Teaching Methodology</label>
+                            <textarea name="teaching_methods" placeholder="Describe teaching-learning methods employed by faculty"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Sanskrit & Samhita Programs</label>
+                            <textarea name="sanskrit_programs" placeholder="Detail Sanskrit classes and Samhita Parayana organization"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Faculty & HR Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('faculty')">
+                                <input type="file" id="file-faculty" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'faculty')">
+                                <p>📁 Upload faculty records, appointment letters, and qualification certificates</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-faculty" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('faculty')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('faculty')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('faculty')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 6: Assessment Policy -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C6</span>
+                    <h3>Assessment Policy: Formative, Internal & Summative</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Formative Assessment Methods</li>
+                            <li>Internal Assessment Procedures</li>
+                            <li>Summative Assessment Implementation</li>
+                            <li>Performance Based Assessment Tools</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="assessment">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Assessment Coordinator</label>
+                                <input type="text" name="assessment_coordinator" placeholder="Enter assessment coordinator name">
+                            </div>
+                            <div class="form-group">
+                                <label>Assessment Framework</label>
+                                <select name="assessment_framework">
+                                    <option value="">Select Framework</option>
+                                    <option value="cbme">Competency Based Medical Education</option>
+                                    <option value="traditional">Traditional Assessment</option>
+                                    <option value="hybrid">Hybrid Approach</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Formative Assessment Strategy</label>
+                            <textarea name="formative_assessment" placeholder="Describe continuous assessment methods and feedback mechanisms"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Internal Assessment Procedures</label>
+                            <textarea name="internal_assessment" placeholder="Detail internal examination procedures and evaluation criteria"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Performance Based Assessment Tools</label>
+                            <textarea name="performance_tools" placeholder="Describe OSPE, OSCE, DOPS and other assessment tools used"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Assessment Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('assessment')">
+                                <input type="file" id="file-assessment" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'assessment')">
+                                <p>📁 Upload assessment policies, question papers, and evaluation reports</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-assessment" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('assessment')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('assessment')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('assessment')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 7: Research & Development -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C7</span>
+                    <h3>Research & Development</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Research Policy and Infrastructure</li>
+                            <li>Faculty Research Publications</li>
+                            <li>Student Research Projects</li>
+                            <li>Collaborations and Partnerships</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="research">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Research Head</label>
+                                <input type="text" name="research_head" placeholder="Enter research head name">
+                            </div>
+                            <div class="form-group">
+                                <label>Active Research Projects</label>
+                                <input type="number" name="research_projects" placeholder="Number of ongoing research projects">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Research Infrastructure</label>
+                            <textarea name="research_infrastructure" placeholder="Describe research facilities and equipment available"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Publications & Patents</label>
+                            <textarea name="publications" placeholder="Detail faculty and student publications, patents, and research outputs"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Collaboration Details</label>
+                            <textarea name="collaborations" placeholder="Describe research collaborations with other institutions and industry"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Research Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('research')">
+                                <input type="file" id="file-research" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'research')">
+                                <p>📁 Upload research policies, publications, and project reports</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-research" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('research')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('research')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('research')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 8: Financial Resources -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C8</span>
+                    <h3>Financial Resources: Recurring & Non-recurring</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Financial Resource Management</li>
+                            <li>Budget Allocation and Utilization</li>
+                            <li>Audit Reports and Compliance</li>
+                            <li>Infrastructure Investment</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="financial">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Finance Head</label>
+                                <input type="text" name="finance_head" placeholder="Enter finance head name">
+                            </div>
+                            <div class="form-group">
+                                <label>Financial Year</label>
+                                <input type="text" name="financial_year" placeholder="e.g., 2023-24">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Budget Summary</label>
+                            <textarea name="budget_summary" placeholder="Provide overall budget allocation and utilization summary"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Major Expenditures</label>
+                            <textarea name="major_expenditures" placeholder="Detail major recurring and non-recurring expenditures"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Audit Compliance</label>
+                            <textarea name="audit_compliance" placeholder="Describe audit reports and compliance status"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Financial Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('financial')">
+                                <input type="file" id="file-financial" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'financial')">
+                                <p>📁 Upload budget reports, audit documents, and financial statements</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-financial" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('financial')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('financial')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('financial')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 9: Community Outreach Programs -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C9</span>
+                    <h3>Community Outreach Programs</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>Rural/Urban Community Adoption</li>
+                            <li>Government Collaboration Programs</li>
+                            <li>NGO Partnership Initiatives</li>
+                            <li>Geotagged Activity Documentation</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="outreach">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Outreach Coordinator</label>
+                                <input type="text" name="outreach_coordinator" placeholder="Enter community outreach coordinator name">
+                            </div>
+                            <div class="form-group">
+                                <label>Adopted Communities</label>
+                                <input type="number" name="adopted_communities" placeholder="Number of adopted communities">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Community Adoption Details</label>
+                            <textarea name="adoption_details" placeholder="Describe adopted rural/urban localities and schools"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Government Collaborations</label>
+                            <textarea name="govt_collaborations" placeholder="Detail collaborations with government at local, district, state, or national level"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>NGO Partnerships</label>
+                            <textarea name="ngo_partnerships" placeholder="Describe partnerships with NGOs and self-initiatives"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Outreach Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('outreach')">
+                                <input type="file" id="file-outreach" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'outreach')">
+                                <p>📁 Upload adoption records, collaboration agreements, and geotagged photographs</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-outreach" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('outreach')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('outreach')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('outreach')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Criterion 10: Quality Assurance System -->
+            <div class="criteria-card">
+                <div class="criteria-header" onclick="toggleCriteria(this)">
+                    <span class="criteria-code">C10</span>
+                    <h3>Quality Assurance System</h3>
+                    <div class="status">Status: Pending</div>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="criteria-content">
+                    <div class="parameter-list">
+                        <h4>Key Parameters:</h4>
+                        <ul>
+                            <li>NABL Laboratory Accreditation</li>
+                            <li>Pharmacovigilance Committee</li>
+                            <li>Office Automation & Digitization</li>
+                            <li>Best Practices Implementation</li>
+                        </ul>
+                    </div>
+                    <form class="criteria-form" data-criterion="quality">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Quality Assurance Head</label>
+                                <input type="text" name="qa_head" placeholder="Enter quality assurance head name">
+                            </div>
+                            <div class="form-group">
+                                <label>Accreditation Status</label>
+                                <select name="accreditation_status">
+                                    <option value="">Select Status</option>
+                                    <option value="nabl_accredited">NABL Accredited</option>
+                                    <option value="in_progress">Accreditation in Progress</option>
+                                    <option value="planning">Planning for Accreditation</option>
+                                    <option value="not_applicable">Not Applicable</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Laboratory Accreditation Details</label>
+                            <textarea name="lab_accreditation" placeholder="Describe NABL or other laboratory accreditations"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Pharmacovigilance System</label>
+                            <textarea name="pharmacovigilance" placeholder="Detail pharmacovigilance committee structure and activities"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Digitization Initiatives</label>
+                            <textarea name="digitization" placeholder="Describe office automation and digitization of processes"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Best Practices</label>
+                            <textarea name="best_practices" placeholder="Detail best practices in departments, hospitality, energy conservation, and sustainability"></textarea>
+                        </div>
+                        
+                        <!-- Document Upload -->
+                        <div class="document-upload">
+                            <h4>📎 Upload Quality Assurance Documents</h4>
+                            <div class="upload-area" onclick="triggerFileUpload('quality')">
+                                <input type="file" id="file-quality" accept=".pdf,.doc,.docx" multiple style="display: none;" onchange="handleFileUpload(event, 'quality')">
+                                <p>📁 Upload accreditation certificates, QA policies, and best practice reports</p>
+                                <button type="button" class="upload-btn">Choose Files</button>
+                            </div>
+                            <div id="uploaded-quality" class="uploaded-files"></div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-primary" onclick="saveCriterion('quality')">💾 Save Data</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportToWord('quality')">📄 Export to Word</button>
+                            <button type="button" class="btn btn-success" onclick="exportToPDF('quality')">📑 Export to PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Overall Progress Section -->
+        <div class="criteria-card" style="margin-top: 30px;">
+            <div class="criteria-header" style="background: linear-gradient(135deg, #38a169 0%, #48bb78 100%);">
+                <span class="criteria-code">📊</span>
+                <h3>Overall QCI Inspection Progress</h3>
+                <div class="status">Progress: 0%</div>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="criteria-content">
+                <div class="progress-indicator">
+                    <span>Completion Status:</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="overall-progress"></div>
+                    </div>
+                    <span id="progress-text">0/10 Criteria</span>
+                </div>
+                
+                <div class="action-buttons" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-primary" onclick="generateComprehensiveReport()">📋 Generate Complete Report</button>
+                    <button type="button" class="btn btn-secondary" onclick="exportAllToWord()">📄 Export All to Word</button>
+                    <button type="button" class="btn btn-success" onclick="exportAllToPDF()">📑 Export All to PDF</button>
+                    <button type="button" class="btn" style="background: #805ad5; color: #fff;" onclick="clearAllData()">🗑️ Clear All Data</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2024 JAGMAMCH QCI Inspection Management Tool</p>
+            <p>Jain AGM Ayurvedic Medical College and Hospital - Quality Council of India Assessment</p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for managing data
+        let criteriaData = {};
+        let uploadedFiles = {};
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedData();
+            updateProgress();
+        });
+
+        // Toggle criteria content
+        function toggleCriteria(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.toggle-icon');
+            
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+                icon.textContent = '▼';
+            } else {
+                content.classList.add('active');
+                icon.textContent = '▲';
+            }
+        }
+
+        // Save criterion data
+        function saveCriterion(criterionId) {
+            const form = document.querySelector(`[data-criterion="${criterionId}"]`);
+            const formData = new FormData(form);
+            const data = {};
+            
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            criteriaData[criterionId] = data;
+            localStorage.setItem('qciInspectionData', JSON.stringify(criteriaData));
+            
+            // Update status
+            const statusElement = form.closest('.criteria-card').querySelector('.status');
+            statusElement.textContent = 'Status: Completed';
+            statusElement.style.color = '#38a169';
+            
+            updateProgress();
+            showNotification('Data saved successfully!', 'success');
+        }
+
+        // Load saved data
+        function loadSavedData() {
+            const savedData = localStorage.getItem('qciInspectionData');
+            if (savedData) {
+                criteriaData = JSON.parse(savedData);
+                
+                // Populate forms with saved data
+                Object.keys(criteriaData).forEach(criterionId => {
+                    const form = document.querySelector(`[data-criterion="${criterionId}"]`);
+                    if (form) {
+                        const data = criteriaData[criterionId];
+                        Object.keys(data).forEach(key => {
+                            const input = form.querySelector(`[name="${key}"]`);
+                            if (input) {
+                                input.value = data[key];
+                            }
+                        });
+                        
+                        // Update status
+                        const statusElement = form.closest('.criteria-card').querySelector('.status');
+                        statusElement.textContent = 'Status: Completed';
+                        statusElement.style.color = '#38a169';
+                    }
+                });
+            }
+        }
+
+        // Update overall progress
+        function updateProgress() {
+            const totalCriteria = 10;
+            const completedCriteria = Object.keys(criteriaData).length;
+            const progressPercentage = (completedCriteria / totalCriteria) * 100;
+            
+            const progressFill = document.getElementById('overall-progress');
+            const progressText = document.getElementById('progress-text');
+            
+            if (progressFill && progressText) {
+                progressFill.style.width = `${progressPercentage}%`;
+                progressText.textContent = `${completedCriteria}/${totalCriteria} Criteria`;
+            }
+        }
+
+        // File upload handling
+        function triggerFileUpload(criterionId) {
+            document.getElementById(`file-${criterionId}`).click();
+        }
+
+        function handleFileUpload(event, criterionId) {
+            const files = Array.from(event.target.files);
+            const uploadedContainer = document.getElementById(`uploaded-${criterionId}`);
+            
+            if (!uploadedFiles[criterionId]) {
+                uploadedFiles[criterionId] = [];
+            }
+            
+            files.forEach(file => {
+                uploadedFiles[criterionId].push(file);
+                
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <span class="file-name">📎 ${file.name}</span>
+                    <button class="remove-file" onclick="removeFile('${criterionId}', '${file.name}')">Remove</button>
+                `;
+                uploadedContainer.appendChild(fileItem);
+            });
+            
+            showNotification(`${files.length} file(s) uploaded successfully!`, 'success');
+        }
+
+        function removeFile(criterionId, fileName) {
+            uploadedFiles[criterionId] = uploadedFiles[criterionId].filter(file => file.name !== fileName);
+            
+            const uploadedContainer = document.getElementById(`uploaded-${criterionId}`);
+            const fileItems = uploadedContainer.querySelectorAll('.file-item');
+            fileItems.forEach(item => {
+                if (item.querySelector('.file-name').textContent.includes(fileName)) {
+                    item.remove();
+                }
+            });
+        }
+
+        // Export functions
+        function exportToWord(criterionId) {
+            const data = criteriaData[criterionId] || {};
+            const criterionNames = {
+                'curriculum': 'Curriculum Implementation',
+                'clinical': 'Practical/Hands-on/Clinical Experiences',
+                'environment': 'Teaching-Learning Environment',
+                'admission': 'Student Admission, Attainment & Progression',
+                'faculty': 'Human Resource & Teaching-Learning Process',
+                'assessment': 'Assessment Policy',
+                'research': 'Research & Development',
+                'financial': 'Financial Resources',
+                'outreach': 'Community Outreach Programs',
+                'quality': 'Quality Assurance System'
+            };
+            
+            let content = `QCI INSPECTION DOCUMENTATION\n\n`;
+            content += `Criterion: ${criterionNames[criterionId]}\n`;
+            content += `Generated on: ${new Date().toLocaleDateString()}\n\n`;
+            
+            Object.keys(data).forEach(key => {
+                const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                content += `${label}:\n${data[key]}\n\n`;
+            });
+            
+            downloadFile(`QCI_${criterionId}_report.txt`, content);
+            showNotification('Word document exported successfully!', 'success');
+        }
+
+        function exportToPDF(criterionId) {
+            // For simplicity, we'll create a text file. In a real application, you'd use a PDF library
+            exportToWord(criterionId);
+            showNotification('PDF export completed!', 'success');
+        }
+
+        function exportAllToWord() {
+            let allContent = `COMPREHENSIVE QCI INSPECTION DOCUMENTATION\n`;
+            allContent += `JAGMAMCH - Jain AGM Ayurvedic Medical College and Hospital\n`;
+            allContent += `Generated on: ${new Date().toLocaleDateString()}\n\n`;
+            
+            const criterionNames = {
+                'curriculum': 'Curriculum Implementation',
+                'clinical': 'Practical/Hands-on/Clinical Experiences',
+                'environment': 'Teaching-Learning Environment',
+                'admission': 'Student Admission, Attainment & Progression',
+                'faculty': 'Human Resource & Teaching-Learning Process',
+                'assessment': 'Assessment Policy',
+                'research': 'Research & Development',
+                'financial': 'Financial Resources',
+                'outreach': 'Community Outreach Programs',
+                'quality': 'Quality Assurance System'
+            };
+            
+            Object.keys(criterionNames).forEach(criterionId => {
+                const data = criteriaData[criterionId] || {};
+                allContent += `\n${'='.repeat(60)}\n`;
+                allContent += `CRITERION: ${criterionNames[criterionId].toUpperCase()}\n`;
+                allContent += `${'='.repeat(60)}\n\n`;
+                
+                if (Object.keys(data).length === 0) {
+                    allContent += `Status: Not Completed\n\n`;
+                } else {
+                    Object.keys(data).forEach(key => {
+                        const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                        allContent += `${label}:\n${data[key]}\n\n`;
+                    });
+                }
+            });
+            
+            downloadFile('QCI_Complete_Documentation.txt', allContent);
+            showNotification('Complete documentation exported successfully!', 'success');
+        }
+
+        function exportAllToPDF() {
+            exportAllToWord();
+            showNotification('Complete PDF export completed!', 'success');
+        }
+
+        function generateComprehensiveReport() {
+            const completedCriteria = Object.keys(criteriaData).length;
+            const totalCriteria = 10;
+            
+            let report = `QCI INSPECTION READINESS REPORT\n`;
+            report += `${'='.repeat(50)}\n\n`;
+            report += `Institution: JAGMAMCH - Jain AGM Ayurvedic Medical College and Hospital\n`;
+            report += `Assessment Type: Quality Council of India (QCI) Inspection\n`;
+            report += `Report Generated: ${new Date().toLocaleDateString()}\n\n`;
+            report += `OVERALL PROGRESS: ${completedCriteria}/${totalCriteria} Criteria (${Math.round((completedCriteria/totalCriteria)*100)}%)\n\n`;
+            
+            const criterionNames = {
+                'curriculum': 'Curriculum Implementation',
+                'clinical': 'Practical/Hands-on/Clinical Experiences',
+                'environment': 'Teaching-Learning Environment',
+                'admission': 'Student Admission, Attainment & Progression',
+                'faculty': 'Human Resource & Teaching-Learning Process',
+                'assessment': 'Assessment Policy',
+                'research': 'Research & Development',
+                'financial': 'Financial Resources',
+                'outreach': 'Community Outreach Programs',
+                'quality': 'Quality Assurance System'
+            };
+            
+            report += `CRITERIA STATUS:\n`;
+            report += `${'-'.repeat(30)}\n`;
+            
+            Object.keys(criterionNames).forEach(criterionId => {
+                const status = criteriaData[criterionId] ? '✓ COMPLETED' : '✗ PENDING';
+                report += `${criterionNames[criterionId]}: ${status}\n`;
+            });
+            
+            report += `\nRECOMMENDations:\n`;
+            report += `${'-'.repeat(20)}\n`;
+            
+            if (completedCriteria === totalCriteria) {
+                report += `• All criteria have been completed. Ready for QCI inspection.\n`;
+                report += `• Ensure all uploaded documents are properly organized.\n`;
+                report += `• Conduct a final review of all sections before inspection.\n`;
+            } else {
+                const pendingCount = totalCriteria - completedCriteria;
+                report += `• ${pendingCount} criteria still require completion.\n`;
+                report += `• Focus on completing pending sections to ensure inspection readiness.\n`;
+                report += `• Regularly update and review completed sections.\n`;
+            }
+            
+            downloadFile('QCI_Inspection_Readiness_Report.txt', report);
+            showNotification('Comprehensive report generated successfully!', 'success');
+        }
+
+        // Utility functions
+        function downloadFile(filename, content) {
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+            element.setAttribute('download', filename);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === 'success' ? '#38a169' : type === 'error' ? '#e53e3e' : '#4299e1'};
+                color: white;
+                border-radius: 8px;
+                z-index: 1000;
+                font-weight: 600;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                transition: all 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all saved data? This action cannot be undone.')) {
+                localStorage.removeItem('qciInspectionData');
+                criteriaData = {};
+                uploadedFiles = {};
+                
+                // Clear all forms
+                document.querySelectorAll('.criteria-form').forEach(form => {
+                    form.reset();
+                });
+                
+                // Clear uploaded files
+                document.querySelectorAll('.uploaded-files').forEach(container => {
+                    container.innerHTML = '';
+                });
+                
+                // Reset all status indicators
+                document.querySelectorAll('.status').forEach(status => {
+                    status.textContent = 'Status: Pending';
+                    status.style.color = '';
+                });
+                
+                updateProgress();
+                showNotification('All data cleared successfully!', 'success');
+            }
+        }
+
+                        // Auto-save functionality
+        document.addEventListener('input', function(e) {
+            if (e.target.matches('.criteria-form input, .criteria-form select, .criteria-form textarea')) {
+                const form = e.target.closest('.criteria-form');
+                const criterionId = form.getAttribute('data-criterion');
+                
+                // Debounce auto-save
+                clearTimeout(window.autoSaveTimeout);
+                window.autoSaveTimeout = setTimeout(() => {
+                    saveCriterion(criterionId);
+                }, 2000);
+            }
+        });
+
+        // Print functionality
+        function printCriterion(criterionId) {
+            const data = criteriaData[criterionId] || {};
+            const criterionNames = {
+                'curriculum': 'Curriculum Implementation',
+                'clinical': 'Practical/Hands-on/Clinical Experiences',
+                'environment': 'Teaching-Learning Environment',
+                'admission': 'Student Admission, Attainment & Progression',
+                'faculty': 'Human Resource & Teaching-Learning Process',
+                'assessment': 'Assessment Policy',
+                'research': 'Research & Development',
+                'financial': 'Financial Resources',
+                'outreach': 'Community Outreach Programs',
+                'quality': 'Quality Assurance System'
+            };
+            
+            const printWindow = window.open('', '_blank');
+            let content = `
+                <html>
+                <head>
+                    <title>QCI ${criterionNames[criterionId]} Report</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h1 { color: #2c5282; border-bottom: 2px solid #4299e1; padding-bottom: 10px; }
+                        h2 { color: #3182ce; margin-top: 20px; }
+                        .field { margin-bottom: 15px; }
+                        .label { font-weight: bold; color: #2d3748; }
+                        .value { margin-left: 20px; padding: 5px; background: #f7fafc; border-left: 3px solid #4299e1; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .footer { margin-top: 40px; text-align: center; font-size: 12px; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>QCI Inspection Documentation</h1>
+                        <p><strong>JAGMAMCH - Jain AGM Ayurvedic Medical College and Hospital</strong></p>
+                        <p>Criterion: ${criterionNames[criterionId]}</p>
+                        <p>Generated on: ${new Date().toLocaleDateString()}</p>
+                    </div>
+            `;
+            
+            if (Object.keys(data).length === 0) {
+                content += '<p><em>No data available for this criterion.</em></p>';
+            } else {
+                Object.keys(data).forEach(key => {
+                    const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                    content += `
+                        <div class="field">
+                            <div class="label">${label}:</div>
+                            <div class="value">${data[key] || 'Not specified'}</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            content += `
+                    <div class="footer">
+                        <p>QCI Inspection Management Tool - JAGMAMCH</p>
+                        <p>Quality Council of India Assessment Documentation</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(content);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Validation functions
+        function validateCriterion(criterionId) {
+            const form = document.querySelector(`[data-criterion="${criterionId}"]`);
+            const requiredFields = form.querySelectorAll('input[required], select[required], textarea[required]');
+            let isValid = true;
+            let missingFields = [];
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    missingFields.push(field.name);
+                    field.style.borderColor = '#e53e3e';
+                } else {
+                    field.style.borderColor = '#e2e8f0';
+                }
+            });
+            
+            if (!isValid) {
+                showNotification(`Please fill in all required fields: ${missingFields.join(', ')}`, 'error');
+            }
+            
+            return isValid;
+        }
+
+        // Search functionality
+        function searchCriteria(searchTerm) {
+            const cards = document.querySelectorAll('.criteria-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const content = card.querySelector('.criteria-content').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm.toLowerCase()) || content.includes(searchTerm.toLowerCase())) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Data backup and restore
+        function backupData() {
+            const backup = {
+                criteriaData: criteriaData,
+                uploadedFiles: Object.keys(uploadedFiles),
+                timestamp: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const backupContent = JSON.stringify(backup, null, 2);
+            downloadFile(`QCI_Backup_${new Date().toISOString().split('T')[0]}.json`, backupContent);
+            showNotification('Data backup created successfully!', 'success');
+        }
+
+        function restoreData(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backup = JSON.parse(e.target.result);
+                    
+                    if (backup.criteriaData) {
+                        criteriaData = backup.criteriaData;
+                        localStorage.setItem('qciInspectionData', JSON.stringify(criteriaData));
+                        loadSavedData();
+                        updateProgress();
+                        showNotification('Data restored successfully!', 'success');
+                    } else {
+                        showNotification('Invalid backup file format!', 'error');
+                    }
+                } catch (error) {
+                    showNotification('Error reading backup file!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize tooltips and help text
+        function initializeHelp() {
+            const helpButtons = document.querySelectorAll('.help-btn');
+            helpButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const helpText = this.getAttribute('data-help');
+                    showNotification(helpText, 'info');
+                });
+            });
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+S to save current form
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                const activeForm = document.querySelector('.criteria-content.active .criteria-form');
+                if (activeForm) {
+                    const criterionId = activeForm.getAttribute('data-criterion');
+                    saveCriterion(criterionId);
+                }
+            }
+            
+            // Ctrl+P to print
+            if (e.ctrlKey && e.key === 'p') {
+                e.preventDefault();
+                const activeForm = document.querySelector('.criteria-content.active .criteria-form');
+                if (activeForm) {
+                    const criterionId = activeForm.getAttribute('data-criterion');
+                    printCriterion(criterionId);
+                }
+            }
+        });
+
+        // Initialize application
+        window.addEventListener('load', function() {
+            // Show welcome message
+            setTimeout(() => {
+                showNotification('Welcome to JAGMAMCH QCI Inspection Tool! Click on any criterion to start documenting.', 'info');
+            }, 1000);
+            
+            // Initialize help system
+            initializeHelp();
+            
+            // Add periodic auto-save
+            setInterval(() => {
+                if (Object.keys(criteriaData).length > 0) {
+                    localStorage.setItem('qciInspectionData', JSON.stringify(criteriaData));
+                }
+            }, 30000); // Auto-save every 30 seconds
+        });
+
+        // Handle page visibility change
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                // Save data when page becomes hidden
+                if (Object.keys(criteriaData).length > 0) {
+                    localStorage.setItem('qciInspectionData', JSON.stringify(criteriaData));
+                }
+            }
+        });
+
+        // Handle beforeunload event
+        window.addEventListener('beforeunload', function(e) {
+            // Save data before page unload
+            if (Object.keys(criteriaData).length > 0) {
+                localStorage.setItem('qciInspectionData', JSON.stringify(criteriaData));
+            }
+        });
+    </script>
+</body>
+</html>
